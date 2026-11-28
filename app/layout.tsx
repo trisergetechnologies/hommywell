@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Outfit, DM_Sans } from "next/font/google";
 
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import AppChrome from "@/components/layout/AppChrome";
 import { StoreProvider } from "@/src/context/StoreContext";
 
 import "./globals.css";
@@ -37,9 +37,9 @@ export default function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-surface font-sans text-ink">
         <StoreProvider>
-          <Header />
-          <div className="flex-1">{children}</div>
-          <Footer />
+          <Suspense fallback={<div className="flex-1">{children}</div>}>
+            <AppChrome>{children}</AppChrome>
+          </Suspense>
         </StoreProvider>
       </body>
     </html>

@@ -1,9 +1,72 @@
+"use client";
+
 import Link from "next/link";
 import Image from "next/image";
-import { categories } from "@/data/categories";
+import { useEffect, useState } from "react";
+import { Flame, Droplets, Lightbulb, Fan, type LucideIcon } from "lucide-react";
+
+import { categories as fallbackCategories } from "@/data/categories";
+import { fetchPublicCategories, type PublicCategory } from "@/lib/api/admin";
+
+const ICONS: Record<string, LucideIcon> = {
+  heaters: Flame,
+  geysers: Droplets,
+  bulbs: Lightbulb,
+  fans: Fan,
+};
+
+type Tile = {
+  name: string;
+  slug: string;
+  description: string;
+  tagline: string;
+  image: string;
+  icon: LucideIcon;
+};
+
+function mergeCategories(apiItems: PublicCategory[]): Tile[] {
+  const bySlug = new Map(apiItems.map((c) => [c.slug, c]));
+  const order =
+    apiItems.length > 0
+      ? apiItems.map((c) => c.slug)
+      : fallbackCategories.map((c) => c.slug);
+
+  const unique = Array.from(new Set(order));
+
+  return unique.map((slug) => {
+    const api = bySlug.get(slug);
+    const fb = fallbackCategories.find((c) => c.slug === slug);
+    return {
+      name: api?.name || fb?.name || slug,
+      slug,
+      description: api?.description || fb?.description || "",
+      tagline: api?.tagline || fb?.count || "",
+      image: api?.image || fb?.image || "",
+      icon: ICONS[slug] || Flame,
+    };
+  });
+}
 
 export default function Categories() {
-  const [first, ...rest] = categories;
+  const [tiles, setTiles] = useState<Tile[]>(() => mergeCategories([]));
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const items = await fetchPublicCategories();
+        if (!cancelled) setTiles(mergeCategories(items));
+      } catch {
+        if (!cancelled) setTiles(mergeCategories([]));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const [first, ...rest] = tiles;
+  if (!first) return null;
 
   return (
     <section className="bg-surface py-20 sm:py-24">
@@ -25,7 +88,6 @@ export default function Categories() {
           </Link>
         </div>
 
-        {/* Bento: one big spotlight tile + three stacked tiles */}
         <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:grid-rows-2">
           <CategoryTile category={first} className="col-span-2 row-span-2" big />
           {rest.map((category) => (
@@ -42,7 +104,7 @@ function CategoryTile({
   big = false,
   className = "",
 }: {
-  category: (typeof categories)[number];
+  category: Tile;
   big?: boolean;
   className?: string;
 }) {
@@ -53,13 +115,15 @@ function CategoryTile({
       href={`/categories/${category.slug}`}
       className={`group relative flex ${big ? "aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]"} flex-col justify-end overflow-hidden rounded-2xl bg-ink shadow-[0_1px_0_rgba(18,21,28,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_56px_-24px_rgba(18,21,28,0.5)] ${className}`}
     >
-      <Image
-        src={category.image}
-        alt=""
-        fill
-        sizes={big ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 50vw, 25vw"}
-        className="object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-70"
-      />
+      {category.image ? (
+        <Image
+          src={category.image}
+          alt=""
+          fill
+          sizes={big ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 50vw, 25vw"}
+          className="object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-70"
+        />
+      ) : null}
       <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-transparent" />
 
       <span
@@ -78,14 +142,16 @@ function CategoryTile({
         >
           {category.name}
         </h3>
-        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-accent">
-          {category.count}
-        </p>
-        {big && (
+        {category.tagline ? (
+          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-accent">
+            {category.tagline}
+          </p>
+        ) : null}
+        {big && category.description ? (
           <p className="mt-2 hidden max-w-xs text-sm text-white/70 sm:block">
             {category.description}
           </p>
-        )}
+        ) : null}
       </div>
     </Link>
   );

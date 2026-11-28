@@ -15,6 +15,9 @@ export interface ApiPagination {
 export interface ApiCategory {
   name: string;
   slug: string;
+  description?: string;
+  tagline?: string;
+  image?: string;
 }
 
 export interface ApiProductImage {
