@@ -1,47 +1,54 @@
-
 import Link from "next/link";
 
-import ProductGrid from "@/components/products/ProductGrid";
-import { products } from "@/data/products";
+import type { Product } from "@/data/products";
+import { fetchFeaturedProducts } from "@/lib/api";
+import ProductCard from "@/components/products/ProductCard";
 
-export default function FeaturedProducts() {
-  const featuredProducts = products.slice(0, 8);
+export default async function FeaturedProducts() {
+  let products: Product[] = [];
+  try {
+    products = (await fetchFeaturedProducts(8)).slice(0, 8);
+  } catch {
+    products = [];
+  }
+
+  if (products.length === 0) return null;
 
   return (
-    <section className="bg-[#FAF8F5] py-14 sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        {/* Section Heading */}
-        <div className="mb-8 flex items-end justify-between gap-4">
+    <section className="bg-white py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-6 sm:px-8">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-[#9A704D]">
-              Handpicked for you
-            </p>
-
-            <h2 className="text-2xl font-bold text-[#3D2B1F] sm:text-3xl">
-              Featured Products
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-accent">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent animate-hw-pulse" />
+              Launch week
+            </span>
+            <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              Bestsellers, from day one
             </h2>
-
-            <p className="mt-2 text-sm text-gray-500">
-              Explore our popular winter appliance collection.
-            </p>
           </div>
-
           <Link
             href="/products"
-            className="shrink-0 text-sm font-semibold text-[#3D2B1F] transition hover:text-[#9A704D]"
+            className="hidden text-sm font-bold uppercase tracking-[0.14em] text-ink/60 transition hover:text-accent sm:block"
           >
-            View All →
+            View all →
           </Link>
         </div>
 
-        {/* Reusable Product Grid */}
-        <ProductGrid
-          products={featuredProducts}
-          columns={4}
-          emptyMessage="No featured products available."
-        />
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
 
+        <div className="mt-10 flex justify-center sm:hidden">
+          <Link
+            href="/products"
+            className="hw-btn-secondary w-full max-w-xs"
+          >
+            View all products
+          </Link>
+        </div>
       </div>
     </section>
   );

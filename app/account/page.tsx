@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import AccountPage from "@/components/account/AccountPage";
 
 export const metadata: Metadata = {
-  title: "Account | Homywell",
-  description: "Sign in or create your Homywell account.",
+  title: "Account | Hommywell",
+  description: "Sign in or create your Hommywell account.",
 };
 
 export default function Page() {

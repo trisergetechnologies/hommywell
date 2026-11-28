@@ -1,25 +1,28 @@
-
 import type { Metadata } from "next";
-import { StoreProvider } from "../src/context/StoreContext";
+import { Outfit, DM_Sans } from "next/font/google";
+
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { StoreProvider } from "@/src/context/StoreContext";
 
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const display = Outfit({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sans = DM_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Homywell | Electronics Store",
-  description: "Shop winter appliances and home essentials at Homywell.",
+  title: "Hommywell — Now Launching",
+  description:
+    "Hommywell is a new home appliance brand for Indian homes. Heaters, geysers, fans, and lighting.",
 };
 
 export default function RootLayout({
@@ -30,9 +33,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${display.variable} ${sans.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-coffee">
+      <body className="flex min-h-full flex-col bg-surface font-sans text-ink">
         <StoreProvider>
           <Header />
           <div className="flex-1">{children}</div>

@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import CartPage from "@/components/cart/CartPage";
 
 export const metadata: Metadata = {
-  title: "Cart | Homywell",
-  description: "Review the products in your Homywell cart.",
+  title: "Cart | Hommywell",
+  description: "Review the products in your Hommywell cart.",
 };
 
 export default function Page() {

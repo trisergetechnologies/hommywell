@@ -24,7 +24,7 @@ export default function ProductGallery({
   return (
     <div className={isCompact ? "space-y-2" : "space-y-3"}>
       <div
-        className={`relative overflow-hidden rounded-2xl border border-[#E9DED2] bg-white ${
+        className={`relative overflow-hidden rounded-2xl border border-line bg-white ${
           isCompact ? "aspect-[5/4]" : "aspect-square"
         }`}
       >
@@ -42,7 +42,7 @@ export default function ProductGallery({
         />
 
         {!isCompact && discount > 0 && (
-          <span className="absolute left-4 top-4 rounded-md bg-[#3D2B1F] px-3 py-1.5 text-sm font-semibold text-white">
+          <span className="absolute left-4 top-4 rounded-md bg-ink px-3 py-1.5 text-sm font-semibold text-white">
             {discount}% OFF
           </span>
         )}
@@ -59,12 +59,12 @@ export default function ProductGallery({
               onClick={() => setActiveIndex(index)}
               aria-label={`View image ${index + 1} of ${product.name}`}
               aria-pressed={selected}
-              className={`relative overflow-hidden rounded-xl border bg-[#FAF8F5] transition ${
+              className={`relative overflow-hidden rounded-xl border bg-surface transition ${
                 isCompact ? "aspect-square" : "aspect-square"
               } ${
                 selected
-                  ? "border-[#3D2B1F] ring-2 ring-[#3D2B1F]/20"
-                  : "border-[#E9DED2] hover:border-[#9A704D]"
+                  ? "border-ink ring-2 ring-[#3D2B1F]/20"
+                  : "border-line hover:border-accent"
               }`}
             >
               <Image

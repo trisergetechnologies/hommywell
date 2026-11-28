@@ -1,18 +1,58 @@
-
 import ProductGrid from "@/components/products/ProductGrid";
-import { products } from "@/data/products";
+import type { Product } from "@/data/products";
+import { fetchProducts } from "@/lib/api";
 
 export const metadata = {
-  title: "All Products | Homywell",
+  title: "All Products | Hommywell",
   description:
-    "Explore Homywell winter appliances. Find heaters, geysers, bulbs, fans, and more.",
+    "Explore Hommywell home appliances. Find heaters, geysers, bulbs, fans, and more.",
 };
 
-export default function ProductsPage() {
+type ProductsPageProps = {
+  searchParams: Promise<{ search?: string; q?: string }>;
+};
+
+export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+  const params = await searchParams;
+  const q = (params.search || params.q || "").trim();
+
+  let products: Product[] = [];
+  try {
+    const result = await fetchProducts({
+      q: q || undefined,
+      limit: 48,
+    });
+    products = result.items;
+  } catch {
+    products = [];
+  }
+
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-      <h1 className="mb-8 text-3xl font-bold text-[#3D2B1F]">All Products</h1>
-      <ProductGrid products={products} columns={4} />
+    <main className="hw-page">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+          Catalog
+        </p>
+        <h1 className="font-display mt-2 text-3xl font-bold text-ink">
+          All Products
+        </h1>
+        {q ? (
+          <p className="mt-2 mb-8 text-sm text-muted">
+            Results for &ldquo;{q}&rdquo;
+          </p>
+        ) : (
+          <p className="mt-2 mb-8 text-sm text-muted">
+            Heaters, geysers, lighting, fans, and more.
+          </p>
+        )}
+        <ProductGrid
+          products={products}
+          columns={4}
+          emptyMessage={
+            q ? `No products matched “${q}”.` : "No products available."
+          }
+        />
+      </div>
     </main>
   );
 }

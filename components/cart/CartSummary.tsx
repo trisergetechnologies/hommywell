@@ -18,28 +18,30 @@ export default function CartSummary({
   const remaining = Math.max(FREE_SHIPPING_AT - subtotal, 0);
 
   return (
-    <aside className="h-fit rounded-2xl border border-[#E9DED2] bg-white p-5 lg:sticky lg:top-24">
-      <h2 className="text-lg font-bold text-[#3D2B1F]">Order Summary</h2>
+    <aside className="hw-card h-fit p-5 lg:sticky lg:top-24">
+      <h2 className="font-display text-lg font-semibold text-ink">
+        Order Summary
+      </h2>
 
       <dl className="mt-5 space-y-3 text-sm">
-        <div className="flex items-center justify-between text-[#75685E]">
+        <div className="flex items-center justify-between text-muted">
           <dt>Subtotal</dt>
-          <dd className="font-medium text-[#3D2B1F]">{formatPrice(subtotal)}</dd>
+          <dd className="font-medium text-ink">{formatPrice(subtotal)}</dd>
         </div>
-        <div className="flex items-center justify-between text-[#75685E]">
+        <div className="flex items-center justify-between text-muted">
           <dt>Shipping</dt>
-          <dd className="font-medium text-[#3D2B1F]">
+          <dd className="font-medium text-ink">
             {shipping === 0 ? "Free" : formatPrice(shipping)}
           </dd>
         </div>
-        <div className="flex items-center justify-between border-t border-[#E9DED2] pt-3 text-base font-bold text-[#3D2B1F]">
+        <div className="flex items-center justify-between border-t border-line pt-3 text-base font-bold text-ink">
           <dt>Total</dt>
           <dd>{formatPrice(total)}</dd>
         </div>
       </dl>
 
       {remaining > 0 && (
-        <p className="mt-4 text-xs leading-5 text-[#75685E]">
+        <p className="mt-4 text-xs leading-5 text-muted">
           Add {formatPrice(remaining)} more for free shipping.
         </p>
       )}

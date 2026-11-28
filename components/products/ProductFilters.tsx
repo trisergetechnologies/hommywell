@@ -47,7 +47,7 @@ export default function ProductFilters({
     <aside
       className={`
         ${mobileFilters ? "block" : "hidden"}
-        h-fit rounded-2xl border border-[#E9DED2]
+        h-fit rounded-2xl border border-line
         bg-white p-5
         lg:sticky lg:top-24 lg:block
       `}
@@ -55,11 +55,11 @@ export default function ProductFilters({
       {/* Sidebar Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h3 className="text-lg font-bold text-[#3D2B1F]">
+          <h3 className="text-lg font-bold text-ink">
             Filter Products
           </h3>
 
-          <p className="mt-1 text-xs text-[#75685E]">
+          <p className="mt-1 text-xs text-muted">
             Refine your product search
           </p>
         </div>
@@ -67,7 +67,7 @@ export default function ProductFilters({
         <button
           type="button"
           onClick={clearFilters}
-          className="flex items-center gap-1 text-xs font-semibold text-[#9A704D] hover:text-[#3D2B1F]"
+          className="flex items-center gap-1 text-xs font-semibold text-accent hover:text-ink"
         >
           <RotateCcw size={13} />
           Reset
@@ -76,13 +76,13 @@ export default function ProductFilters({
 
       {/* Product Category */}
       {categoryOptions.length > 0 && (
-        <div className="border-b border-[#E9DED2] pb-6">
-          <h4 className="mb-4 text-sm font-semibold text-[#3D2B1F]">
+        <div className="border-b border-line pb-6">
+          <h4 className="mb-4 text-sm font-semibold text-ink">
             Product Category
           </h4>
 
           <div className="space-y-3">
-            <label className="flex cursor-pointer items-center gap-2 text-sm text-[#75685E]">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
               <input
                 type="radio"
                 name="product-category"
@@ -96,7 +96,7 @@ export default function ProductFilters({
             {categoryOptions.map((category) => (
               <label
                 key={category}
-                className="flex cursor-pointer items-center gap-2 text-sm text-[#75685E]"
+                className="flex cursor-pointer items-center gap-2 text-sm text-muted"
               >
                 <input
                   type="radio"
@@ -114,8 +114,8 @@ export default function ProductFilters({
       )}
 
       {/* Price Range */}
-      <div className="border-b border-[#E9DED2] py-6">
-        <h4 className="mb-4 text-sm font-semibold text-[#3D2B1F]">
+      <div className="border-b border-line py-6">
+        <h4 className="mb-4 text-sm font-semibold text-ink">
           Price Range (₹)
         </h4>
 
@@ -126,7 +126,7 @@ export default function ProductFilters({
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
             placeholder="Min Price"
-            className="min-w-0 w-full rounded-lg border border-[#E9DED2] px-3 py-2.5 text-sm outline-none focus:border-[#9A704D]"
+            className="min-w-0 w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:border-accent"
           />
 
           <input
@@ -135,7 +135,7 @@ export default function ProductFilters({
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             placeholder="Max Price"
-            className="min-w-0 w-full rounded-lg border border-[#E9DED2] px-3 py-2.5 text-sm outline-none focus:border-[#9A704D]"
+            className="min-w-0 w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:border-accent"
           />
         </div>
 
@@ -147,8 +147,8 @@ export default function ProductFilters({
       </div>
 
       {/* Customer Rating */}
-      <div className="border-b border-[#E9DED2] py-6">
-        <h4 className="mb-4 text-sm font-semibold text-[#3D2B1F]">
+      <div className="border-b border-line py-6">
+        <h4 className="mb-4 text-sm font-semibold text-ink">
           Customer Rating
         </h4>
 
@@ -156,7 +156,7 @@ export default function ProductFilters({
           {[4, 3, 2, 1, 0].map((rating) => (
             <label
               key={rating}
-              className="flex cursor-pointer items-center gap-2 text-sm text-[#75685E]"
+              className="flex cursor-pointer items-center gap-2 text-sm text-muted"
             >
               <input
                 type="radio"
@@ -174,7 +174,7 @@ export default function ProductFilters({
 
       {/* Discount Filter */}
       <div className="py-6">
-        <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-[#3D2B1F]">
+        <label className="flex cursor-pointer items-center gap-3 text-sm font-medium text-ink">
           <input
             type="checkbox"
             checked={discountOnly}
@@ -190,7 +190,7 @@ export default function ProductFilters({
       <button
         type="button"
         onClick={() => setMobileFilters(false)}
-        className="w-full rounded-xl bg-[#3D2B1F] py-3 text-sm font-semibold text-white transition hover:bg-[#9A704D] lg:hidden"
+        className="w-full rounded-xl bg-ink py-3 text-sm font-semibold text-white transition hover:bg-accent lg:hidden"
       >
         Apply Filters
         {activeFilterCount > 0 && ` (${activeFilterCount})`}

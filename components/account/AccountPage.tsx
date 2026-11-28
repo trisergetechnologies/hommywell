@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import {
   Heart,
@@ -10,21 +10,62 @@ import {
   UserRound,
 } from "lucide-react";
 
+import Logo from "@/components/brand/Logo";
+import Field from "@/components/common/Field";
+import { ApiError, fetchMyOrders, type ApiOrder } from "@/lib/api";
+import { formatPrice } from "@/lib/cart";
 import { useStore } from "@/src/context/StoreContext";
 
 type Mode = "login" | "register";
 
 export default function AccountPage() {
-  const { user, ready, login, logout, cart, wishlist } = useStore();
+  const {
+    user,
+    ready,
+    login,
+    register,
+    logout,
+    cart,
+    wishlist,
+    authBusy,
+    refreshOrdersHint,
+  } = useStore();
   const [mode, setMode] = useState<Mode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [orders, setOrders] = useState<ApiOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    if (!user) {
+      setOrders([]);
+      return;
+    }
+
+    let cancelled = false;
+    setOrdersLoading(true);
+
+    (async () => {
+      try {
+        const data = await fetchMyOrders(1, 10);
+        if (!cancelled) setOrders(data.items || []);
+      } catch {
+        if (!cancelled) setOrders([]);
+      } finally {
+        if (!cancelled) setOrdersLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, refreshOrdersHint]);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
 
@@ -36,8 +77,8 @@ export default function AccountPage() {
       return;
     }
 
-    if (password.trim().length < 4) {
-      setError("Password must be at least 4 characters.");
+    if (password.trim().length < 6) {
+      setError("Password must be at least 6 characters.");
       return;
     }
 
@@ -46,18 +87,28 @@ export default function AccountPage() {
       return;
     }
 
-    login({
-      name: mode === "register" ? trimmedName : trimmedName || "Homywell Customer",
-      email: trimmedEmail,
-    });
-
-    setPassword("");
+    try {
+      if (mode === "register") {
+        await register({
+          name: trimmedName,
+          email: trimmedEmail,
+          password,
+        });
+      } else {
+        await login({ email: trimmedEmail, password });
+      }
+      setPassword("");
+    } catch (err) {
+      setError(
+        err instanceof ApiError ? err.message : "Authentication failed.",
+      );
+    }
   }
 
   if (!ready) {
     return (
-      <main className="bg-[#FAF8F5]">
-        <section className="mx-auto max-w-3xl px-4 py-16 text-sm text-[#75685E]">
+      <main className="hw-page">
+        <section className="mx-auto max-w-3xl px-4 py-16 text-sm text-muted">
           Loading account...
         </section>
       </main>
@@ -66,32 +117,35 @@ export default function AccountPage() {
 
   if (user) {
     return (
-      <main className="bg-[#FAF8F5]">
-        <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9A704D]">
+      <main className="hw-page">
+        <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
             My account
           </p>
-          <h1 className="mt-2 text-3xl font-extrabold text-[#3D2B1F]">
+          <h1 className="font-display mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
             Welcome, {user.name.split(" ")[0]}
           </h1>
-          <p className="mt-2 text-sm text-[#75685E]">{user.email}</p>
+          <p className="mt-2 text-sm text-muted">{user.email}</p>
 
-          <div className="mt-8 rounded-2xl border border-[#E9DED2] bg-white p-6">
+          <div className="hw-card mt-8 p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#F0E8DE] text-[#3D2B1F]">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-surface text-ink">
                   <UserRound size={28} />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-[#3D2B1F]">{user.name}</h2>
-                  <p className="text-sm text-[#75685E]">{user.email}</p>
+                  <h2 className="font-display text-lg font-semibold text-ink">
+                    {user.name}
+                  </h2>
+                  <p className="text-sm text-muted">{user.email}</p>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={logout}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E9DED2] px-4 py-2.5 text-sm font-semibold text-[#3D2B1F] transition hover:border-[#9A704D]"
+                onClick={() => void logout()}
+                disabled={authBusy}
+                className="hw-btn-secondary gap-2 px-4 py-2.5"
               >
                 <LogOut size={16} />
                 Sign out
@@ -119,115 +173,177 @@ export default function AccountPage() {
               icon={<Package size={20} />}
             />
           </div>
+
+          <div className="hw-card mt-8 p-6">
+            <h2 className="font-display text-lg font-semibold text-ink">
+              Recent orders
+            </h2>
+            {ordersLoading ? (
+              <p className="mt-4 text-sm text-muted">Loading orders...</p>
+            ) : orders.length === 0 ? (
+              <p className="mt-4 text-sm text-muted">
+                No orders yet. Place a COD order from checkout.
+              </p>
+            ) : (
+              <ul className="mt-4 space-y-3">
+                {orders.map((order) => (
+                  <li key={order._id} className="rounded-xl border border-line px-4 py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-sm font-semibold text-ink">
+                        {order.orderNumber}
+                      </p>
+                      <p className="text-sm font-bold text-ink">
+                        {formatPrice(order.grandTotal || 0)}
+                      </p>
+                    </div>
+                    <p className="mt-1 text-xs text-muted">
+                      {(order.orderStatus || "placed").replaceAll("_", " ")} ·{" "}
+                      {(order.paymentMethod || "cod").toUpperCase()} ·{" "}
+                      {order.createdAt
+                        ? new Date(order.createdAt).toLocaleDateString("en-IN")
+                        : ""}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       </main>
     );
   }
 
   return (
-    <main className="bg-[#FAF8F5]">
-      <section className="mx-auto max-w-md px-4 py-10 sm:px-6 lg:py-16">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9A704D]">
-          Homywell account
-        </p>
-        <h1 className="mt-2 text-3xl font-extrabold text-[#3D2B1F]">
-          {mode === "login" ? "Sign in" : "Create account"}
-        </h1>
-        <p className="mt-2 text-sm text-[#75685E]">
-          {mode === "login"
-            ? "Access your cart, wishlist, and orders."
-            : "Save your details for faster checkout."}
-        </p>
-
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl bg-[#F0E8DE] p-1">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("login");
-              setError("");
-            }}
-            className={`rounded-lg py-2.5 text-sm font-semibold transition ${
-              mode === "login"
-                ? "bg-white text-[#3D2B1F] shadow-sm"
-                : "text-[#75685E]"
-            }`}
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode("register");
-              setError("");
-            }}
-            className={`rounded-lg py-2.5 text-sm font-semibold transition ${
-              mode === "register"
-                ? "bg-white text-[#3D2B1F] shadow-sm"
-                : "text-[#75685E]"
-            }`}
-          >
-            Register
-          </button>
+    <main className="hw-page">
+      <section className="mx-auto grid min-h-[calc(100vh-8rem)] max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:px-8 lg:py-16">
+        <div className="relative hidden overflow-hidden rounded-[2rem] bg-ink p-10 text-white lg:block">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent/30 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-20 left-10 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
+          <div className="relative">
+            <Logo size="lg" href={false} />
+          </div>
+          <h2 className="font-display relative mt-6 text-4xl font-bold leading-tight tracking-tight">
+            Appliances built for everyday comfort.
+          </h2>
+          <p className="relative mt-4 max-w-sm text-sm leading-7 text-white/70">
+            Sign in to sync cart, wishlist, and orders across devices — and
+            checkout with cash on delivery.
+          </p>
+          <div className="relative mt-10 space-y-3 text-sm text-white/80">
+            <p>Free shipping over ₹999</p>
+            <p>7-day easy replacement</p>
+            <p>Genuine warranty support</p>
+          </div>
         </div>
 
-        <form
-          onSubmit={handleSubmit}
-          noValidate
-          className="mt-6 space-y-4 rounded-2xl border border-[#E9DED2] bg-white p-5"
-        >
-          {mode === "register" && (
-            <label className="block text-sm">
-              <span className="font-medium text-[#3D2B1F]">Full name</span>
-              <input
-                type="text"
+        <div className="mx-auto w-full max-w-md">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+            Hommywell account
+          </p>
+          <h1 className="font-display mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+            {mode === "login" ? "Sign in" : "Create account"}
+          </h1>
+          <p className="mt-2 text-sm text-muted">
+            {mode === "login"
+              ? "Access your cart, wishlist, and orders."
+              : "Save your details for faster checkout."}
+          </p>
+
+          <div className="mt-6 grid grid-cols-2 gap-1 rounded-2xl bg-white p-1 shadow-[inset_0_0_0_1px_var(--color-line)]">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError("");
+              }}
+              className={`rounded-xl py-2.5 text-sm font-semibold transition ${
+                mode === "login"
+                  ? "bg-ink text-white"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              Sign in
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("register");
+                setError("");
+              }}
+              className={`rounded-xl py-2.5 text-sm font-semibold transition ${
+                mode === "register"
+                  ? "bg-ink text-white"
+                  : "text-muted hover:text-ink"
+              }`}
+            >
+              Register
+            </button>
+          </div>
+
+          <form
+            onSubmit={(event) => void handleSubmit(event)}
+            noValidate
+            className="hw-card mt-6 space-y-4 p-6"
+          >
+            {mode === "register" && (
+              <Field
+                label="Full name"
+                name="name"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 autoComplete="name"
-                className="mt-2 h-12 w-full rounded-xl border border-[#E9DED2] px-4 text-sm outline-none focus:border-[#9A704D]"
+                placeholder="Your full name"
               />
-            </label>
-          )}
+            )}
 
-          <label className="block text-sm">
-            <span className="font-medium text-[#3D2B1F]">Email</span>
-            <input
+            <Field
+              label="Email"
               type="email"
+              name="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="email"
-              className="mt-2 h-12 w-full rounded-xl border border-[#E9DED2] px-4 text-sm outline-none focus:border-[#9A704D]"
+              placeholder="you@example.com"
             />
-          </label>
 
-          <label className="block text-sm">
-            <span className="font-medium text-[#3D2B1F]">Password</span>
-            <input
+            <Field
+              label="Password"
               type="password"
+              name="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               autoComplete={
                 mode === "login" ? "current-password" : "new-password"
               }
-              className="mt-2 h-12 w-full rounded-xl border border-[#E9DED2] px-4 text-sm outline-none focus:border-[#9A704D]"
+              placeholder="At least 6 characters"
             />
-          </label>
 
-          {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && (
+              <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                {error}
+              </p>
+            )}
 
-          <button
-            type="submit"
-            className="w-full rounded-xl bg-[#3D2B1F] py-3 text-sm font-semibold text-white transition hover:bg-[#9A704D]"
-          >
-            {mode === "login" ? "Sign in" : "Create account"}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={authBusy}
+              className="hw-btn-primary w-full"
+            >
+              {authBusy
+                ? "Please wait..."
+                : mode === "login"
+                  ? "Sign in"
+                  : "Create account"}
+            </button>
+          </form>
 
-        <p className="mt-5 text-center text-sm text-[#75685E]">
-          Prefer browsing first?{" "}
-          <Link href="/products" className="font-semibold text-[#9A704D]">
-            View products
-          </Link>
-        </p>
+          <p className="mt-5 text-center text-sm text-muted">
+            Prefer browsing first?{" "}
+            <Link href="/products" className="font-semibold text-accent hover:text-accent-deep">
+              View products
+            </Link>
+          </p>
+        </div>
       </section>
     </main>
   );
@@ -247,13 +363,15 @@ function AccountLink({
   return (
     <Link
       href={href}
-      className="rounded-2xl border border-[#E9DED2] bg-white p-5 transition hover:border-[#9A704D]/50 hover:shadow-md"
+      className="hw-card group p-5 transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-lg hover:shadow-ink/5"
     >
-      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F0E8DE] text-[#3D2B1F]">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface text-ink transition group-hover:bg-accent group-hover:text-white">
         {icon}
       </div>
-      <h3 className="mt-4 text-base font-bold text-[#3D2B1F]">{title}</h3>
-      <p className="mt-1 text-sm text-[#75685E]">{detail}</p>
+      <h3 className="font-display mt-4 text-base font-semibold text-ink">
+        {title}
+      </h3>
+      <p className="mt-1 text-sm text-muted">{detail}</p>
     </Link>
   );
 }

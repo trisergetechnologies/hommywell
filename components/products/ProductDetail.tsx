@@ -12,9 +12,27 @@ import { useStore } from "@/src/context/StoreContext";
 
 interface ProductDetailProps {
   product: Product;
+  related?: Product[];
 }
 
-export default function ProductDetail({ product }: ProductDetailProps) {
+const SPEC_ROWS: Array<{ key: keyof Product; label: string }> = [
+  { key: "brand", label: "Brand" },
+  { key: "color", label: "Colour" },
+  { key: "powerRating", label: "Power rating" },
+  { key: "capacity", label: "Capacity" },
+  { key: "voltage", label: "Voltage" },
+  { key: "material", label: "Material" },
+  { key: "energyRating", label: "Energy rating" },
+  { key: "warranty", label: "Warranty" },
+  { key: "dimensions", label: "Dimensions" },
+  { key: "careInstructions", label: "Care" },
+  { key: "safetyNotes", label: "Safety" },
+];
+
+export default function ProductDetail({
+  product,
+  related = [],
+}: ProductDetailProps) {
   const router = useRouter();
   const { cart, wishlist, addToCart, toggleWishlist } = useStore();
   const [added, setAdded] = useState(false);
@@ -24,27 +42,32 @@ export default function ProductDetail({ product }: ProductDetailProps) {
   const discount =
     product.oldPrice > product.price
       ? Math.round(
-          ((product.oldPrice - product.price) / product.oldPrice) * 100
+          ((product.oldPrice - product.price) / product.oldPrice) * 100,
         )
       : 0;
 
-  const handleAddToCart = () => {
-    addToCart(product);
+  const specs = SPEC_ROWS.filter((row) => {
+    const value = product[row.key];
+    return typeof value === "string" && value.trim().length > 0;
+  });
+
+  const handleAddToCart = async () => {
+    await addToCart(product);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1500);
   };
 
-  const handleBuyNow = () => {
-    addToCart(product);
+  const handleBuyNow = async () => {
+    await addToCart(product);
     router.push("/checkout");
   };
 
   return (
-    <main className="bg-[#FAF8F5]">
+    <main className="hw-page">
       <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <Link
           href="/products"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#9A704D] hover:text-[#3D2B1F]"
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-accent hover:text-ink"
         >
           <ArrowLeft size={16} />
           Back to products
@@ -54,30 +77,30 @@ export default function ProductDetail({ product }: ProductDetailProps) {
           <ProductGallery product={product} discount={discount} />
 
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9A704D]">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
               {product.category}
             </p>
 
-            <h1 className="mt-3 text-3xl font-extrabold text-[#3D2B1F] sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">
               {product.name}
             </h1>
 
             {product.badge && (
-              <span className="mt-4 inline-flex rounded-md bg-[#F0E8DE] px-3 py-1 text-xs font-semibold text-[#3D2B1F]">
+              <span className="mt-4 inline-flex rounded-md bg-surface px-3 py-1 text-xs font-semibold text-ink">
                 {product.badge}
               </span>
             )}
 
             <div className="mt-4 flex items-center gap-2">
-              <span className="text-lg text-[#9A704D]">★</span>
-              <span className="text-sm font-semibold text-[#3D2B1F]">
-                {product.rating.toFixed(1)}
+              <span className="text-lg text-accent">★</span>
+              <span className="text-sm font-semibold text-ink">
+                {(product.rating || 0).toFixed(1)}
               </span>
-              <span className="text-sm text-[#75685E]">/ 5 rating</span>
+              <span className="text-sm text-muted">/ 5 rating</span>
             </div>
 
             <div className="mt-6 flex flex-wrap items-end gap-3">
-              <span className="text-3xl font-extrabold text-[#3D2B1F]">
+              <span className="text-3xl font-extrabold text-ink">
                 ₹{product.price.toLocaleString("en-IN")}
               </span>
               {product.oldPrice > product.price && (
@@ -87,16 +110,31 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               )}
             </div>
 
-            <p className="mt-6 max-w-xl text-sm leading-7 text-[#75685E]">
+            <p className="mt-6 max-w-xl text-sm leading-7 text-muted">
               {product.description ??
-                `Reliable ${product.category.toLowerCase()} from Homywell for everyday home comfort.`}
+                `Reliable ${product.category.toLowerCase()} from Hommywell for everyday home comfort.`}
             </p>
+
+            {specs.length > 0 && (
+              <dl className="mt-8 grid gap-3 rounded-2xl border border-line bg-white p-5 sm:grid-cols-2">
+                {specs.map((row) => (
+                  <div key={row.key}>
+                    <dt className="text-[11px] font-bold uppercase tracking-wider text-accent">
+                      {row.label}
+                    </dt>
+                    <dd className="mt-1 text-sm text-ink">
+                      {String(product[row.key])}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="rounded-xl border border-[#3D2B1F] px-6 py-3.5 text-sm font-semibold text-[#3D2B1F] transition hover:bg-white"
+                className="rounded-xl border border-ink px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-white"
               >
                 {added ? "Added!" : isInCart ? "Add Another" : "Add to Cart"}
               </button>
@@ -104,19 +142,19 @@ export default function ProductDetail({ product }: ProductDetailProps) {
               <button
                 type="button"
                 onClick={handleBuyNow}
-                className="rounded-xl bg-[#3D2B1F] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#9A704D]"
+                className="rounded-xl bg-ink px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-accent"
               >
                 Buy Now
               </button>
 
               <button
                 type="button"
-                onClick={() => toggleWishlist(product.id)}
+                onClick={() => void toggleWishlist(product.id)}
                 aria-label={
                   isWishlisted ? "Remove from wishlist" : "Add to wishlist"
                 }
                 aria-pressed={isWishlisted}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E9DED2] bg-white px-5 py-3.5 text-sm font-semibold text-[#3D2B1F] transition hover:border-[#9A704D]"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-white px-5 py-3.5 text-sm font-semibold text-ink transition hover:border-accent"
               >
                 <Heart
                   size={18}
@@ -130,7 +168,7 @@ export default function ProductDetail({ product }: ProductDetailProps) {
         </div>
       </section>
 
-      <RelatedProducts product={product} limit={4} />
+      <RelatedProducts product={product} related={related} />
     </main>
   );
 }

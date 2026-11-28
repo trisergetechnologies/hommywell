@@ -13,28 +13,25 @@ export default function CartPage() {
   const summary = getCartSummary(cart);
 
   return (
-    <main className="bg-[#FAF8F5]">
+    <main className="hw-page">
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9A704D]">
+        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent">
           Your bag
         </p>
-        <h1 className="mt-2 text-3xl font-extrabold text-[#3D2B1F]">Cart</h1>
+        <h1 className="font-display mt-2 text-3xl font-bold text-ink">Cart</h1>
 
         {!ready ? (
-          <p className="mt-8 text-sm text-[#75685E]">Loading your cart...</p>
+          <p className="mt-8 text-sm text-muted">Loading your cart...</p>
         ) : cart.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-dashed border-[#D8C7B7] bg-white px-6 py-16 text-center">
-            <ShoppingBag className="mx-auto text-[#9A704D]" size={32} />
-            <h2 className="mt-4 text-xl font-bold text-[#3D2B1F]">
+          <div className="hw-card mt-8 border-dashed px-6 py-16 text-center">
+            <ShoppingBag className="mx-auto text-accent" size={32} />
+            <h2 className="font-display mt-4 text-xl font-semibold text-ink">
               Your cart is empty
             </h2>
-            <p className="mt-2 text-sm text-[#75685E]">
+            <p className="mt-2 text-sm text-muted">
               Add a product to continue to checkout.
             </p>
-            <Link
-              href="/products"
-              className="mt-6 inline-flex rounded-xl bg-[#3D2B1F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#9A704D]"
-            >
+            <Link href="/products" className="hw-btn-primary mt-6">
               Browse products
             </Link>
           </div>
@@ -51,10 +48,7 @@ export default function CartPage() {
               shipping={summary.shipping}
               total={summary.total}
             >
-              <Link
-                href="/checkout"
-                className="flex w-full items-center justify-center rounded-xl bg-[#3D2B1F] py-3 text-sm font-semibold text-white transition hover:bg-[#9A704D]"
-              >
+              <Link href="/checkout" className="hw-btn-primary w-full">
                 Checkout
               </Link>
             </CartSummary>

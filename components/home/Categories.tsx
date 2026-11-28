@@ -1,98 +1,92 @@
-
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import Image from "next/image";
 import { categories } from "@/data/categories";
 
 export default function Categories() {
+  const [first, ...rest] = categories;
+
   return (
-    <section className="bg-white py-14 font-sans sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        <div className="mb-10 flex flex-col items-center text-center sm:mb-12">
-          <span className="mb-3 inline-flex items-center rounded-full bg-[#F0E8DE] px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#9A704D]">
-            Explore Homywell
-          </span>
-
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#3D2B1F] sm:text-4xl">
-            Shop By Category
-          </h2>
-
-          <p className="mt-3 max-w-xl text-sm leading-6 text-[#8A7768] sm:text-base">
-            Find the right appliances for your home.
-            Explore heaters, geysers, bulbs, fans, and more.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-          {categories.map((category) => {
-            const Icon = category.icon;
-
-            return (
-              <Link
-                key={category.slug}
-                href={`/categories/${category.slug}`}
-                className="group overflow-hidden rounded-2xl border border-[#E9DED2] bg-[#FAF8F5] transition-all duration-300 hover:-translate-y-1 hover:border-[#9A704D]/50 hover:shadow-xl hover:shadow-[#3D2B1F]/10"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#F0E8DE]">
-                  <img
-                    src={category.image}
-                    alt={category.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#3D2B1F]/35 to-transparent opacity-60" />
-
-                  <div className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center rounded-xl border border-white/50 bg-white/90 text-[#3D2B1F] shadow-sm">
-                    <Icon size={18} strokeWidth={1.8} />
-                  </div>
-
-                  <div className="absolute bottom-3 right-3 flex h-9 w-9 translate-y-2 items-center justify-center rounded-full bg-white text-[#3D2B1F] opacity-0 shadow-md transition-all group-hover:translate-y-0 group-hover:opacity-100">
-                    <ArrowUpRight size={18} />
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-5">
-                  <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-[#9A704D] sm:text-xs">
-                    {category.count}
-                  </p>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-[#3D2B1F] transition-colors group-hover:text-[#9A704D] sm:text-lg">
-                      {category.name}
-                    </h3>
-
-                    <ArrowUpRight
-                      size={17}
-                      className="shrink-0 text-[#9A704D] transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
-                    />
-                  </div>
-
-                  <p className="mt-2 text-xs leading-relaxed text-[#8A7768] sm:text-sm">
-                    {category.description}
-                  </p>
-
-                  <div className="mt-4 h-px w-full bg-[#E9DED2]" />
-
-                  <p className="mt-3 text-xs font-bold text-[#3D2B1F] group-hover:text-[#9A704D]">
-                    Explore Collection →
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
-
-        <div className="mt-10 flex justify-center">
+    <section className="bg-surface py-20 sm:py-24">
+      <div className="mx-auto max-w-7xl px-6 sm:px-8">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent">
+              Shop by category
+            </p>
+            <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              Everything your home needs
+            </h2>
+          </div>
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#3D2B1F] px-7 py-3.5 text-sm font-bold text-white shadow-md transition-all hover:bg-[#9A704D] active:scale-95"
+            className="hidden text-sm font-bold uppercase tracking-[0.14em] text-ink/60 transition hover:text-accent sm:block"
           >
-            View All Products
-            <ArrowUpRight size={17} />
+            View all →
           </Link>
+        </div>
+
+        {/* Bento: one big spotlight tile + three stacked tiles */}
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:grid-rows-2">
+          <CategoryTile category={first} className="col-span-2 row-span-2" big />
+          {rest.map((category) => (
+            <CategoryTile key={category.slug} category={category} />
+          ))}
         </div>
       </div>
     </section>
+  );
+}
+
+function CategoryTile({
+  category,
+  big = false,
+  className = "",
+}: {
+  category: (typeof categories)[number];
+  big?: boolean;
+  className?: string;
+}) {
+  const Icon = category.icon;
+
+  return (
+    <Link
+      href={`/categories/${category.slug}`}
+      className={`group relative flex ${big ? "aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]"} flex-col justify-end overflow-hidden rounded-2xl bg-ink shadow-[0_1px_0_rgba(18,21,28,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_56px_-24px_rgba(18,21,28,0.5)] ${className}`}
+    >
+      <Image
+        src={category.image}
+        alt=""
+        fill
+        sizes={big ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 50vw, 25vw"}
+        className="object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-70"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-transparent" />
+
+      <span
+        className={`relative z-10 m-4 mb-0 flex items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition group-hover:bg-accent group-hover:animate-hw-pulse ${
+          big ? "h-12 w-12" : "h-10 w-10"
+        }`}
+      >
+        <Icon size={big ? 22 : 18} strokeWidth={2} />
+      </span>
+
+      <div className="relative z-10 p-4 pt-3">
+        <h3
+          className={`font-display font-bold text-white ${
+            big ? "text-2xl sm:text-4xl" : "text-lg sm:text-xl"
+          }`}
+        >
+          {category.name}
+        </h3>
+        <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-accent">
+          {category.count}
+        </p>
+        {big && (
+          <p className="mt-2 hidden max-w-xs text-sm text-white/70 sm:block">
+            {category.description}
+          </p>
+        )}
+      </div>
+    </Link>
   );
 }

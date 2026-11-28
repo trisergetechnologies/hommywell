@@ -20,11 +20,11 @@ export async function generateMetadata({
   const category = getCategoryBySlug(slug);
 
   if (!category) {
-    return { title: "Category | Homywell" };
+    return { title: "Category | Hommywell" };
   }
 
   return {
-    title: `${category.name} | Homywell`,
+    title: `${category.name} | Hommywell`,
     description: category.description,
   };
 }
