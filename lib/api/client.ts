@@ -1,6 +1,7 @@
 import type { ApiEnvelope } from "./types";
 
-const DEFAULT_API_URL = "http://localhost:4600/api/v1";
+const DEFAULT_PUBLIC_PATH = "/api/v1";
+const DEFAULT_INTERNAL = "http://127.0.0.1:4600/api/v1";
 
 export class ApiError extends Error {
   success = false as const;
@@ -15,10 +16,28 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * Browser: same-origin `/api/v1` (Next rewrite → backend) unless an absolute
+ * NEXT_PUBLIC_API_URL is set.
+ * Server: prefer API_INTERNAL_URL, then absolute NEXT_PUBLIC_API_URL, then localhost.
+ */
 export function getApiBaseUrl() {
-  return (
-    process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || DEFAULT_API_URL
-  );
+  const publicUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "";
+  const internalUrl = process.env.API_INTERNAL_URL?.replace(/\/$/, "") || "";
+
+  if (typeof window === "undefined") {
+    if (internalUrl) {
+      return internalUrl.endsWith("/api/v1")
+        ? internalUrl
+        : `${internalUrl}/api/v1`;
+    }
+    if (/^https?:\/\//i.test(publicUrl)) return publicUrl;
+    return DEFAULT_INTERNAL;
+  }
+
+  if (/^https?:\/\//i.test(publicUrl)) return publicUrl;
+  if (publicUrl.startsWith("/")) return publicUrl;
+  return DEFAULT_PUBLIC_PATH;
 }
 
 type RequestOptions = {
@@ -31,9 +50,24 @@ type RequestOptions = {
 };
 
 function buildUrl(path: string, query?: RequestOptions["query"]) {
-  const base = getApiBaseUrl();
+  const base = getApiBaseUrl().replace(/\/$/, "");
   const normalized = path.startsWith("/") ? path : `/${path}`;
-  const url = new URL(`${base}${normalized}`);
+
+  let url: URL;
+  if (/^https?:\/\//i.test(base)) {
+    url = new URL(`${base}${normalized}`);
+  } else {
+    const fullPath = `${base}${normalized}`;
+    const origin =
+      typeof window !== "undefined"
+        ? window.location.origin
+        : (
+            process.env.STOREFRONT_URL ||
+            process.env.NEXT_PUBLIC_SITE_URL ||
+            "http://127.0.0.1:3000"
+          ).replace(/\/$/, "");
+    url = new URL(fullPath, origin);
+  }
 
   if (query) {
     for (const [key, value] of Object.entries(query)) {

@@ -263,7 +263,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const data = await loginCustomer(input);
       setUser({ name: data.user.name, email: data.user.email });
-      await mergeGuestIntoServer();
+      try {
+        await mergeGuestIntoServer();
+      } catch {
+        // Auth succeeded; cart sync can retry later
+      }
     } catch (error) {
       throw error instanceof ApiError
         ? error
@@ -283,7 +287,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const data = await registerCustomer(input);
       setUser({ name: data.user.name, email: data.user.email });
-      await mergeGuestIntoServer();
+      try {
+        await mergeGuestIntoServer();
+      } catch {
+        // Auth succeeded; cart sync can retry later
+      }
     } catch (error) {
       throw error instanceof ApiError
         ? error
