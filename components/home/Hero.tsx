@@ -67,6 +67,20 @@ export default function HeroSection() {
       <div className="pointer-events-none absolute -left-32 top-10 h-96 w-96 animate-hw-blob rounded-full bg-accent/30 blur-3xl" />
       <div className="pointer-events-none absolute -right-24 top-1/3 h-80 w-80 animate-hw-blob rounded-full bg-accent/20 blur-3xl [animation-delay:3s]" />
 
+      {/* Ghost brand marquee — low opacity, continuously moving */}
+      <div className="pointer-events-none absolute inset-x-0 top-20 overflow-hidden opacity-[0.08] sm:top-16 md:opacity-[0.1]">
+        <div className="flex w-max animate-hw-marquee">
+          {[0, 1, 2, 3].map((i) => (
+            <span
+              key={i}
+              className="font-display shrink-0 px-6 text-[14vw] font-extrabold leading-none tracking-tighter whitespace-nowrap text-white"
+            >
+              HOMMYWELL
+            </span>
+          ))}
+        </div>
+      </div>
+
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col px-6 pt-24 pb-24 sm:px-8 sm:pt-32 sm:pb-28 lg:pt-40">
         <span className="inline-flex w-fit items-center gap-2 rounded-full border border-accent/40 bg-accent/15 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-accent">
           <span className="relative flex h-2 w-2 animate-hw-pulse rounded-full bg-accent" />

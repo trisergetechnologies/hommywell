@@ -94,11 +94,13 @@ export default function AdminHomePhotosPage() {
     <div className="mx-auto max-w-5xl space-y-10">
       <div>
         <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Home photos
+          Home photos{" "}
+          <span className="text-sm font-bold text-accent">· editor v2</span>
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Edit names, taglines, descriptions, and photos for each category tile.
-          After saving, hard-refresh the storefront.
+          Each card has Name, Tagline, Description, and Image. Click{" "}
+          <strong>Save category</strong> after editing. Then hard-refresh the
+          storefront.
         </p>
       </div>
 
