@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+import CategoryEditorCard from "@/components/admin/CategoryEditorCard";
 import {
   type AdminCategory,
   type AdminHero,
   fetchAdminCategories,
   fetchAdminHero,
-  patchAdminCategory,
   patchAdminHero,
 } from "@/lib/api/admin";
 import { uploadImageToImageKit } from "@/lib/admin/imagekitUpload";
@@ -32,7 +32,9 @@ export default function AdminHomePhotosPage() {
         ]);
         if (cancelled) return;
         setHero(h);
-        setCategories(cats);
+        setCategories(
+          (cats || []).map((c) => ({ ...c, _id: String(c._id) })),
+        );
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof ApiError ? err.message : "Failed to load");
@@ -54,7 +56,7 @@ export default function AdminHomePhotosPage() {
     try {
       const next = await patchAdminHero(hero);
       setHero(next);
-      setMessage("Hero banner saved.");
+      setMessage("Hero banner saved. Refresh the storefront to see it.");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Save failed");
     } finally {
@@ -84,45 +86,6 @@ export default function AdminHomePhotosPage() {
     }
   }
 
-  async function uploadCategory(cat: AdminCategory, file: File) {
-    setSaving(true);
-    setError("");
-    try {
-      const uploaded = await uploadImageToImageKit(file);
-      const updated = await patchAdminCategory(cat._id, {
-        image: uploaded.url,
-        imageFileId: uploaded.fileId,
-      });
-      setCategories((list) =>
-        list.map((c) => (c._id === cat._id ? { ...c, ...updated } : c)),
-      );
-      setMessage(`${cat.name} image updated.`);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function saveCategoryMeta(cat: AdminCategory) {
-    setSaving(true);
-    setError("");
-    try {
-      const updated = await patchAdminCategory(cat._id, {
-        tagline: cat.tagline || "",
-        description: cat.description || "",
-      });
-      setCategories((list) =>
-        list.map((c) => (c._id === cat._id ? { ...c, ...updated } : c)),
-      );
-      setMessage(`${cat.name} details saved.`);
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Save failed");
-    } finally {
-      setSaving(false);
-    }
-  }
-
   if (loading) {
     return <p className="text-sm text-muted">Loading home content…</p>;
   }
@@ -134,7 +97,8 @@ export default function AdminHomePhotosPage() {
           Home photos
         </h1>
         <p className="mt-2 text-sm text-muted">
-          Update the hero banner and category tiles shown on the storefront.
+          Edit names, taglines, descriptions, and photos for each category tile.
+          After saving, hard-refresh the storefront.
         </p>
       </div>
 
@@ -150,7 +114,7 @@ export default function AdminHomePhotosPage() {
       ) : null}
 
       {hero ? (
-        <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <section className="relative z-10 rounded-2xl border border-line bg-white p-5 sm:p-6">
           <h2 className="font-display text-lg font-bold">Hero banner</h2>
           <div className="mt-4 grid gap-6 lg:grid-cols-[240px_1fr]">
             <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-surface">
@@ -169,7 +133,7 @@ export default function AdminHomePhotosPage() {
                 </div>
               )}
             </div>
-            <div className="space-y-3">
+            <div className="relative z-10 space-y-3">
               <label className="block text-xs font-bold uppercase tracking-[0.14em] text-muted">
                 Replace image
                 <input
@@ -205,11 +169,13 @@ export default function AdminHomePhotosPage() {
                     />
                   ) : (
                     <input
+                      type="text"
                       value={hero[key]}
                       onChange={(e) =>
                         setHero({ ...hero, [key]: e.target.value })
                       }
                       className="hw-field"
+                      autoComplete="off"
                     />
                   )}
                 </label>
@@ -229,88 +195,29 @@ export default function AdminHomePhotosPage() {
 
       <section className="space-y-4">
         <h2 className="font-display text-lg font-bold">Category tiles</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {categories.map((cat) => (
-            <article
-              key={cat._id}
-              className="rounded-2xl border border-line bg-white p-4"
-            >
-              <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-surface">
-                {cat.image ? (
-                  <Image
-                    src={cat.image}
-                    alt={cat.name}
-                    fill
-                    className="object-cover"
-                    sizes="300px"
-                    unoptimized
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center text-xs text-muted">
-                    No image
-                  </div>
-                )}
-              </div>
-              <h3 className="font-display mt-3 text-lg font-bold">{cat.name}</h3>
-              <label className="mt-2 block text-xs font-bold text-muted">
-                Tagline
-                <input
-                  value={cat.tagline || ""}
-                  onChange={(e) =>
-                    setCategories((list) =>
-                      list.map((c) =>
-                        c._id === cat._id
-                          ? { ...c, tagline: e.target.value }
-                          : c,
-                      ),
-                    )
-                  }
-                  className="hw-field"
-                />
-              </label>
-              <label className="mt-2 block text-xs font-bold text-muted">
-                Description
-                <textarea
-                  value={cat.description || ""}
-                  onChange={(e) =>
-                    setCategories((list) =>
-                      list.map((c) =>
-                        c._id === cat._id
-                          ? { ...c, description: e.target.value }
-                          : c,
-                      ),
-                    )
-                  }
-                  className="hw-textarea"
-                  rows={2}
-                />
-              </label>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <label className="hw-btn-secondary cursor-pointer text-xs">
-                  Upload photo
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    disabled={saving}
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) void uploadCategory(cat, file);
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => void saveCategoryMeta(cat)}
-                  className="hw-btn-primary text-xs"
-                >
-                  Save text
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+        {categories.length === 0 ? (
+          <p className="text-sm text-muted">
+            No categories found. Seed the backend or create categories first.
+          </p>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {categories.map((cat) => (
+              <CategoryEditorCard
+                key={String(cat._id)}
+                category={cat}
+                onUpdated={(next) =>
+                  setCategories((list) =>
+                    list.map((c) =>
+                      String(c._id) === String(next._id) ? next : c,
+                    ),
+                  )
+                }
+                onMessage={setMessage}
+                onError={setError}
+              />
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );
