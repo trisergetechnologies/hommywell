@@ -1,6 +1,6 @@
 import type { ApiEnvelope } from "./types";
 
-const DEFAULT_PUBLIC_PATH = "/api/v1";
+const SAME_ORIGIN_API = "/api/v1";
 const DEFAULT_INTERNAL = "http://127.0.0.1:4600/api/v1";
 
 export class ApiError extends Error {
@@ -16,28 +16,42 @@ export class ApiError extends Error {
   }
 }
 
+function stripSlash(value: string) {
+  return value.replace(/\/$/, "");
+}
+
+function isLocalHostUrl(value: string) {
+  return /localhost|127\.0\.0\.1/i.test(value);
+}
+
 /**
- * Browser: same-origin `/api/v1` (Next rewrite → backend) unless an absolute
- * NEXT_PUBLIC_API_URL is set.
- * Server: prefer API_INTERNAL_URL, then absolute NEXT_PUBLIC_API_URL, then localhost.
+ * Browser always uses same-origin `/api/v1` (Next/nginx → backend).
+ * Never call localhost from the user's browser — that causes ERR_CONNECTION_REFUSED.
+ *
+ * Server uses API_INTERNAL_URL, or a non-localhost NEXT_PUBLIC_API_URL.
  */
 export function getApiBaseUrl() {
-  const publicUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "";
-  const internalUrl = process.env.API_INTERNAL_URL?.replace(/\/$/, "") || "";
+  const publicUrl = stripSlash(process.env.NEXT_PUBLIC_API_URL || "");
+  const internalUrl = stripSlash(process.env.API_INTERNAL_URL || "");
 
-  if (typeof window === "undefined") {
-    if (internalUrl) {
-      return internalUrl.endsWith("/api/v1")
-        ? internalUrl
-        : `${internalUrl}/api/v1`;
+  // Client bundle: always same-origin. Ignores localhost baked into env at build.
+  if (typeof window !== "undefined") {
+    if (/^https?:\/\//i.test(publicUrl) && !isLocalHostUrl(publicUrl)) {
+      return publicUrl;
     }
-    if (/^https?:\/\//i.test(publicUrl)) return publicUrl;
-    return DEFAULT_INTERNAL;
+    return SAME_ORIGIN_API;
   }
 
-  if (/^https?:\/\//i.test(publicUrl)) return publicUrl;
-  if (publicUrl.startsWith("/")) return publicUrl;
-  return DEFAULT_PUBLIC_PATH;
+  // Server / SSR
+  if (internalUrl) {
+    return internalUrl.endsWith("/api/v1")
+      ? internalUrl
+      : `${internalUrl}/api/v1`;
+  }
+  if (/^https?:\/\//i.test(publicUrl) && !isLocalHostUrl(publicUrl)) {
+    return publicUrl;
+  }
+  return DEFAULT_INTERNAL;
 }
 
 type RequestOptions = {
@@ -50,7 +64,7 @@ type RequestOptions = {
 };
 
 function buildUrl(path: string, query?: RequestOptions["query"]) {
-  const base = getApiBaseUrl().replace(/\/$/, "");
+  const base = stripSlash(getApiBaseUrl());
   const normalized = path.startsWith("/") ? path : `/${path}`;
 
   let url: URL;
@@ -61,11 +75,11 @@ function buildUrl(path: string, query?: RequestOptions["query"]) {
     const origin =
       typeof window !== "undefined"
         ? window.location.origin
-        : (
+        : stripSlash(
             process.env.STOREFRONT_URL ||
-            process.env.NEXT_PUBLIC_SITE_URL ||
-            "http://127.0.0.1:3000"
-          ).replace(/\/$/, "");
+              process.env.NEXT_PUBLIC_SITE_URL ||
+              "http://127.0.0.1:3000",
+          );
     url = new URL(fullPath, origin);
   }
 
@@ -74,6 +88,11 @@ function buildUrl(path: string, query?: RequestOptions["query"]) {
       if (value === undefined || value === null || value === "") continue;
       url.searchParams.set(key, String(value));
     }
+  }
+
+  // In the browser prefer path-only URLs so we never accidentally hit another host
+  if (typeof window !== "undefined" && url.origin === window.location.origin) {
+    return `${url.pathname}${url.search}`;
   }
 
   return url.toString();
