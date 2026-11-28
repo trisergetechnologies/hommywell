@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { ArrowUp, Mail, MapPin, Phone } from "lucide-react";
 import Logo from "@/components/brand/Logo";
+import { ArrowUp, Mail, MapPin, Phone } from "lucide-react";
+import Link from "next/link";
 
 export default function Footer() {
   return (
@@ -47,7 +47,7 @@ export default function Footer() {
           <ul className="space-y-4 text-sm text-white/65">
             <li className="flex items-start gap-3">
               <Phone size={16} className="mt-0.5 text-accent" />
-              <span>+91 98765 43210</span>
+              <span>+91 9266619428</span>
             </li>
             <li className="flex items-start gap-3">
               <Mail size={16} className="mt-0.5 text-accent" />
@@ -55,7 +55,7 @@ export default function Footer() {
             </li>
             <li className="flex items-start gap-3">
               <MapPin size={16} className="mt-0.5 text-accent" />
-              <span>Jaipur, Rajasthan, India</span>
+              <span>West Vinod Nagar, Delhi, India</span>
             </li>
           </ul>
         </div>
