@@ -1,53 +1,40 @@
-import { BadgeCheck, Gauge, HandCoins, Sparkles } from "lucide-react";
-
-const values = [
+const lines = [
   {
-    icon: Sparkles,
-    title: "Designed, not just built",
-    copy: "Every product is designed around real Indian homes — not an afterthought import.",
+    title: "Built for Indian homes",
+    copy: "Not an afterthought import — designed around real rooms, voltage, and daily use.",
   },
   {
-    icon: Gauge,
-    title: "Performance you can feel",
-    copy: "Faster heating, stronger airflow, brighter light — tested before it ships.",
+    title: "Performance you feel",
+    copy: "Faster heat. Stronger airflow. Cleaner light. Specs that show up in the room.",
   },
   {
-    icon: HandCoins,
-    title: "Honest, launch-day pricing",
-    copy: "No inflated MRPs. What you see at launch is the real, fair price.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Backed, end to end",
-    copy: "1-year warranty, responsive support, and easy returns — always.",
+    title: "Honest pricing",
+    copy: "Launch prices without inflated MRP theatre. What you see is what it costs.",
   },
 ];
 
 export default function WhyHommywell() {
   return (
-    <section className="bg-ink py-20 text-white sm:py-24">
+    <section className="border-t border-white/10 bg-ink py-20 text-white sm:py-28">
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent">
+        <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-accent">
           Why Hommywell
         </p>
-        <h2 className="font-display mt-3 max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-          A new standard for home appliances.
+        <h2 className="font-display mt-4 max-w-[14ch] text-[clamp(2rem,4.5vw,3.5rem)] font-extrabold leading-[1.05] tracking-tight">
+          A quieter kind of premium.
         </h2>
 
-        <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {values.map(({ icon: Icon, title, copy }) => (
+        <div className="mt-14 grid gap-0 border-t border-white/15 md:grid-cols-3">
+          {lines.map((item) => (
             <div
-              key={title}
-              className="group border-t border-white/15 pt-6 transition hover:border-accent/60"
+              key={item.title}
+              className="border-b border-white/15 py-8 md:border-b-0 md:border-r md:px-8 md:py-10 md:first:pl-0 md:last:border-r-0 md:last:pr-0"
             >
-              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/15 text-accent transition duration-300 group-hover:scale-110 group-hover:bg-accent group-hover:text-white">
-                <Icon size={20} strokeWidth={2} />
-              </span>
-              <h3 className="font-display mt-5 text-lg font-bold text-white">
-                {title}
+              <h3 className="font-display text-xl font-bold tracking-tight">
+                {item.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/60">
-                {copy}
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-white/50">
+                {item.copy}
               </p>
             </div>
           ))}

@@ -3,17 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { Flame, Droplets, Lightbulb, Fan, type LucideIcon } from "lucide-react";
 
 import { categories as fallbackCategories } from "@/data/categories";
 import { fetchPublicCategories, type PublicCategory } from "@/lib/api/admin";
-
-const ICONS: Record<string, LucideIcon> = {
-  heaters: Flame,
-  geysers: Droplets,
-  bulbs: Lightbulb,
-  fans: Fan,
-};
 
 type Tile = {
   name: string;
@@ -21,7 +13,6 @@ type Tile = {
   description: string;
   tagline: string;
   image: string;
-  icon: LucideIcon;
 };
 
 function mergeCategories(apiItems: PublicCategory[]): Tile[] {
@@ -31,9 +22,7 @@ function mergeCategories(apiItems: PublicCategory[]): Tile[] {
       ? apiItems.map((c) => c.slug)
       : fallbackCategories.map((c) => c.slug);
 
-  const unique = Array.from(new Set(order));
-
-  return unique.map((slug) => {
+  return Array.from(new Set(order)).map((slug) => {
     const api = bySlug.get(slug);
     const fb = fallbackCategories.find((c) => c.slug === slug);
     return {
@@ -42,11 +31,14 @@ function mergeCategories(apiItems: PublicCategory[]): Tile[] {
       description: api?.description || fb?.description || "",
       tagline: api?.tagline || fb?.count || "",
       image: api?.image || fb?.image || "",
-      icon: ICONS[slug] || Flame,
     };
   });
 }
 
+/**
+ * Split lookbook — type + framed photo.
+ * Product shots stay readable (no full-viewport object-cover crop).
+ */
 export default function Categories() {
   const [tiles, setTiles] = useState<Tile[]>(() => mergeCategories([]));
 
@@ -65,93 +57,115 @@ export default function Categories() {
     };
   }, []);
 
-  const [first, ...rest] = tiles;
-  if (!first) return null;
+  if (tiles.length === 0) return null;
 
   return (
-    <section className="bg-surface py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl px-6 sm:px-8">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-accent">
-              Shop by category
-            </p>
-            <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              Everything your home needs
-            </h2>
-          </div>
-          <Link
-            href="/products"
-            className="hidden text-sm font-bold uppercase tracking-[0.14em] text-ink/60 transition hover:text-accent sm:block"
-          >
-            View all →
-          </Link>
+    <section className="bg-ink">
+      <div className="mx-auto flex max-w-7xl flex-col gap-6 px-6 py-16 sm:px-8 sm:py-20 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-accent">
+            The collection
+          </p>
+          <h2 className="font-display mt-4 max-w-[10ch] text-[clamp(2.5rem,6vw,4.5rem)] font-extrabold leading-[0.95] tracking-[-0.03em] text-white">
+            Four rooms. One home.
+          </h2>
         </div>
+        <p className="max-w-xs text-sm leading-relaxed text-white/50 lg:pb-2">
+          Heat. Water. Light. Air. Pick a chapter to shop.
+        </p>
+      </div>
 
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4 lg:grid-rows-2">
-          <CategoryTile category={first} className="col-span-2 row-span-2" big />
-          {rest.map((category) => (
-            <CategoryTile key={category.slug} category={category} />
-          ))}
-        </div>
+      <div className="mx-auto max-w-7xl space-y-4 px-6 pb-20 sm:space-y-5 sm:px-8 sm:pb-28">
+        {tiles.map((category, index) => (
+          <LookbookChapter
+            key={category.slug}
+            category={category}
+            index={index}
+            total={tiles.length}
+            reverse={index % 2 === 1}
+          />
+        ))}
       </div>
     </section>
   );
 }
 
-function CategoryTile({
+function LookbookChapter({
   category,
-  big = false,
-  className = "",
+  index,
+  total,
+  reverse,
 }: {
   category: Tile;
-  big?: boolean;
-  className?: string;
+  index: number;
+  total: number;
+  reverse: boolean;
 }) {
-  const Icon = category.icon;
+  const n = String(index + 1).padStart(2, "0");
+  const of = String(total).padStart(2, "0");
 
   return (
     <Link
       href={`/categories/${category.slug}`}
-      className={`group relative flex ${big ? "aspect-[4/5] lg:aspect-auto" : "aspect-[4/5]"} flex-col justify-end overflow-hidden rounded-2xl bg-ink shadow-[0_1px_0_rgba(18,21,28,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_28px_56px_-24px_rgba(18,21,28,0.5)] ${className}`}
+      className="group grid overflow-hidden rounded-2xl bg-[#141820] lg:grid-cols-2"
     >
-      {category.image ? (
-        <Image
-          src={category.image}
-          alt=""
-          fill
-          sizes={big ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 640px) 50vw, 25vw"}
-          className="object-cover opacity-80 transition duration-500 group-hover:scale-105 group-hover:opacity-70"
-        />
-      ) : null}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/35 to-transparent" />
-
-      <span
-        className={`relative z-10 m-4 mb-0 flex items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition group-hover:bg-accent group-hover:animate-hw-pulse ${
-          big ? "h-12 w-12" : "h-10 w-10"
+      {/* Photo panel — fixed aspect so product images don't over-crop */}
+      <div
+        className={`relative aspect-[4/3] w-full overflow-hidden bg-[#0c0e14] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[380px] xl:min-h-[420px] ${
+          reverse ? "lg:order-2" : "lg:order-1"
         }`}
       >
-        <Icon size={big ? 22 : 18} strokeWidth={2} />
-      </span>
+        {category.image ? (
+          <Image
+            src={category.image}
+            alt=""
+            fill
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            className="object-cover object-center transition duration-700 ease-out group-hover:scale-[1.03]"
+            priority={index === 0}
+          />
+        ) : null}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent lg:bg-none" />
+      </div>
 
-      <div className="relative z-10 p-4 pt-3">
-        <h3
-          className={`font-display font-bold text-white ${
-            big ? "text-2xl sm:text-4xl" : "text-lg sm:text-xl"
-          }`}
-        >
-          {category.name}
-        </h3>
-        {category.tagline ? (
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.12em] text-accent">
-            {category.tagline}
-          </p>
-        ) : null}
-        {big && category.description ? (
-          <p className="mt-2 hidden max-w-xs text-sm text-white/70 sm:block">
-            {category.description}
-          </p>
-        ) : null}
+      {/* Type panel */}
+      <div
+        className={`relative flex flex-col justify-between gap-8 px-6 py-8 text-white sm:px-10 sm:py-12 ${
+          reverse ? "lg:order-1" : "lg:order-2"
+        }`}
+      >
+        <div className="flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.28em] text-white/45">
+          <span className="text-accent">{n}</span>
+          <span className="h-px w-8 bg-white/25" />
+          <span>
+            {n} / {of}
+          </span>
+        </div>
+
+        <div>
+          {category.tagline ? (
+            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-accent">
+              {category.tagline}
+            </p>
+          ) : null}
+
+          <h3 className="font-display mt-3 text-[clamp(2rem,4.5vw,3.75rem)] font-extrabold leading-[0.95] tracking-[-0.03em]">
+            {category.name}
+          </h3>
+
+          {category.description ? (
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55 sm:text-[15px]">
+              {category.description}
+            </p>
+          ) : null}
+
+          <span className="mt-8 inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-white/90">
+            Enter
+            <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/35 transition duration-300 group-hover:border-accent group-hover:bg-accent">
+              →
+            </span>
+          </span>
+        </div>
       </div>
     </Link>
   );

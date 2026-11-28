@@ -15,23 +15,22 @@ export default async function FeaturedProducts() {
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-white py-20 sm:py-24">
+    <section className="bg-surface py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-6 sm:px-8">
-        <div className="flex items-end justify-between gap-4">
+        <div className="flex flex-col gap-4 border-b border-ink/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.2em] text-accent">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent animate-hw-pulse" />
-              Launch week
-            </span>
-            <h2 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              Bestsellers, from day one
+            <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-accent">
+              Featured
+            </p>
+            <h2 className="font-display mt-3 max-w-[14ch] text-[clamp(2rem,4vw,3.25rem)] font-extrabold leading-[1.05] tracking-tight text-ink">
+              Start with these.
             </h2>
           </div>
           <Link
             href="/products"
-            className="hidden text-sm font-bold uppercase tracking-[0.14em] text-ink/60 transition hover:text-accent sm:block"
+            className="text-xs font-bold uppercase tracking-[0.18em] text-ink/45 transition hover:text-accent"
           >
-            View all →
+            All products →
           </Link>
         </div>
 
@@ -39,15 +38,6 @@ export default async function FeaturedProducts() {
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
-        </div>
-
-        <div className="mt-10 flex justify-center sm:hidden">
-          <Link
-            href="/products"
-            className="hw-btn-secondary w-full max-w-xs"
-          >
-            View all products
-          </Link>
         </div>
       </div>
     </section>
